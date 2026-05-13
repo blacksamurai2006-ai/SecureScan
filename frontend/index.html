@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureScan — Website Security Scanner</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <div class="logo-text">Secure<span>Scan</span></div>
+    </div>
+    <div class="header-badge">Security Audit Tool</div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="nav-tabs">
+    <button class="tab-btn" data-tab="auth">⬡ Account</button>
+    <button class="tab-btn" data-tab="scan">⬡ Scanner</button>
+    <button class="tab-btn" data-tab="history">⬡ History</button>
+  </nav>
+
+  <!-- AUTH PANEL -->
+  <div class="panel" id="panel-auth">
+
+    <div id="authStatusBar" class="auth-status" style="display:none; margin-bottom:20px;">
+      <div class="auth-status-left">
+        <div class="auth-status-indicator online"></div>
+        <span>Logged in as <strong id="usernameDisplay"></strong></span>
+      </div>
+      <button class="btn-logout" id="logoutBtn">Logout</button>
+    </div>
+
+    <div id="authForms">
+      <div class="auth-container">
+
+        <!-- REGISTER -->
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Create Account</div>
+          <div class="card-subtitle">New to SecureScan? Register below.</div>
+          <form id="registerForm" novalidate>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="regUsername" placeholder="johndoe" autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="regPassword" placeholder="min 6 characters" autocomplete="new-password" />
+            </div>
+            <button type="submit" class="btn btn-primary" id="registerBtn">Create Account</button>
+            <div class="status-msg" id="registerStatus"></div>
+          </form>
+        </div>
+
+        <!-- LOGIN -->
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Sign In</div>
+          <div class="card-subtitle">Already have an account? Login here.</div>
+          <form id="loginForm" novalidate>
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="loginUsername" placeholder="johndoe" autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn btn-primary" id="loginBtn">Login</button>
+            <div class="status-msg" id="loginStatus"></div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SCAN PANEL -->
+  <div class="panel" id="panel-scan">
+
+    <!-- HERO / INPUT -->
+    <div class="scan-hero">
+      <div class="scan-title">Scan for <span class="accent">Vulnerabilities</span></div>
+      <div class="scan-desc">Enter a URL to audit its security headers and HTTPS configuration</div>
+
+      <div class="scan-input-row">
+        <div class="scan-input-wrapper">
+          <input
+            type="text"
+            class="scan-input"
+            id="scanUrl"
+            placeholder="https://example.com"
+            spellcheck="false"
+          />
+        </div>
+        <button class="btn-scan" id="scanBtn">▶ Scan</button>
+      </div>
+    </div>
+
+    <!-- LOADER -->
+    <div class="scan-loader" id="scanLoader">
+      <div class="scan-radar"></div>
+      <div class="scan-loader-text">Scanning target</div>
+      <div class="scan-loader-sub" id="loaderSubtext">Checking connectivity...</div>
+    </div>
+
+    <!-- REPORT -->
+    <div class="report-container" id="reportContainer">
+
+      <div class="report-header">
+        <div class="score-ring">
+          <svg viewBox="0 0 100 100" width="100" height="100">
+            <circle class="score-ring-track" cx="50" cy="50" r="45"/>
+            <circle class="score-ring-fill" id="scoreRingFill" cx="50" cy="50" r="45"/>
+          </svg>
+          <div class="score-label">
+            <div class="score-number" id="scoreNumber">0</div>
+            <div class="score-unit">/100</div>
+          </div>
+        </div>
+
+        <div class="report-meta">
+          <div class="report-url" id="reportUrl"></div>
+          <div class="report-grade grade-D" id="reportGrade">Grade D</div>
+          <div class="report-timestamp" id="reportTimestamp"></div>
+          <div class="report-timestamp" id="reportId" style="margin-top:4px; color:var(--text3)"></div>
+        </div>
+      </div>
+
+      <div class="report-sections">
+
+        <div class="section-card">
+          <div class="section-title">Issues Found</div>
+          <div id="issuesList"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">Recommendations</div>
+          <div id="recList"></div>
+        </div>
+
+      </div>
+
+      <div class="section-card" style="margin-bottom:16px">
+        <div class="section-title">Security Headers</div>
+        <div class="headers-grid" id="headersGrid"></div>
+      </div>
+
+      <div class="raw-section">
+        <button class="raw-toggle" id="rawToggleBtn">▼ Show Raw Data</button>
+        <pre class="raw-data" id="rawData"></pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- HISTORY PANEL -->
+  <div class="panel" id="panel-history">
+    <div class="card" style="margin-bottom:0; border-radius:12px;">
+      <div class="card-title" style="margin-bottom:16px;"><span class="dot"></span> Scan History</div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">
+          <div class="empty-icon">⟳</div>
+          <div>Loading...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
